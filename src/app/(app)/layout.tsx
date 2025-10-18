@@ -1,9 +1,15 @@
-"use client" 
+"use client";
 
-import * as React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Library, BookCopy, FileText, Settings } from 'lucide-react';
+import * as React from "react";
+import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import {
+  LayoutDashboard,
+  Library,
+  BookCopy,
+  FileText,
+  Settings,
+} from "lucide-react";
 
 import {
   SidebarProvider,
@@ -14,32 +20,52 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarInset,
-} from '@/components/ui/sidebar';
-import AppHeader from '@/components/header';
+} from "@/components/ui/sidebar";
+import AppHeader from "@/components/header";
+import { useAuth } from "@/hooks/use-auth";
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/initiatives', icon: BookCopy, label: 'Initiatives' },
-  { href: '/resources', icon: Library, label: 'Resources' },
-  { href: '/reports', icon: FileText, label: 'Reports' },
+  { href: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/initiatives", icon: BookCopy, label: "Initiatives" },
+  { href: "/resources", icon: Library, label: "Resources" },
+  { href: "/reports", icon: FileText, label: "Reports" },
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isMounted, setIsMounted] = React.useState(false);
+  const { loggedIn, loading } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
 
   React.useEffect(() => {
     setIsMounted(true);
   }, []);
+  
+  React.useEffect(() => {
+    if (!loading && !loggedIn && pathname !== '/login' && pathname !== '/register') {
+      router.push('/login');
+    }
+  }, [loggedIn, loading, router, pathname]);
+
 
   const getCookie = (name: string) => {
-    if (typeof document === 'undefined') return 'true';
+    if (typeof document === "undefined") return "true";
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(';').shift();
-    return 'true';
+    if (parts.length === 2) return parts.pop()?.split(";").shift();
+    return "true";
   };
-  
-  const defaultOpen = isMounted ? getCookie('sidebar_state') === 'true' : true;
+
+  const defaultOpen = isMounted ? getCookie("sidebar_state") === "true" : true;
+
+  if (loading || !loggedIn) {
+    // You can replace this with a proper loading spinner component
+    return (
+      <div className="flex h-screen items-center justify-center">
+        Loading...
+      </div>
+    );
+  }
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
@@ -65,7 +91,7 @@ function AppSidebar() {
         <SidebarMenu>
           {navItems.map((item) => (
             <SidebarMenuItem key={item.label}>
-              <SidebarMenuButton
+               <SidebarMenuButton
                 asChild
                 isActive={pathname.startsWith(item.href)}
                 tooltip={{
